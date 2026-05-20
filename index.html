@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <title>GREEN-API</title>
+</head>
+<body>
+
+  <table>
+    <tr valign="top">
+      <td>
+
+        <input id="idInstance" type="text" placeholder="idInstance"/><br/>
+        <input id="apiToken" type="text" placeholder="ApiTokenInstance"/><br/>
+        <br/>
+
+        <button onclick="call('getSettings')">getSettings</button><br/>
+        <br/>
+        <button onclick="call('getStateInstance')">getStateInstance</button><br/>
+        <br/>
+
+        <input id="phone" type="text" placeholder="7777234567"/><br/>
+        <textarea id="message" placeholder="Hello World!"></textarea><br/>
+        <button onclick="call('sendMessage')">sendMessage</button><br/>
+        <br/>
+
+        <input id="filePhone" type="text" placeholder="7777234567"/><br/>
+        <input id="fileUrl" type="text" placeholder="https://my.site.com/img/horse.png"/><br/>
+        <button onclick="call('sendFileByUrl')">sendFileByUrl</button>
+
+      </td>
+      <td width="40"></td>
+      <td>
+        Ответ:<br/>
+        <textarea id="response" readonly rows="30" cols="60"></textarea>
+      </td>
+    </tr>
+  </table>
+
+  <script>
+    const BASE = 'https://api.green-api.com';
+    const id    = () => document.getElementById('idInstance').value.trim();
+    const token = () => document.getElementById('apiToken').value.trim();
+    const out   = (t) => document.getElementById('response').value = t;
+
+    async function call(method) {
+      if (!id() || !token()) { out('Введите idInstance и ApiTokenInstance'); return; }
+
+      let url, options;
+
+      if (method === 'getSettings') {
+        url = `${BASE}/waInstance${id()}/getSettings/${token()}`;
+        options = { method: 'GET' };
+      }
+      else if (method === 'getStateInstance') {
+        url = `${BASE}/waInstance${id()}/getStateInstance/${token()}`;
+        options = { method: 'GET' };
+      }
+      else if (method === 'sendMessage') {
+        const phone = document.getElementById('phone').value.trim();
+        const msg   = document.getElementById('message').value.trim();
+        if (!phone || !msg) { out('Введите номер и текст сообщения'); return; }
+        url = `${BASE}/waInstance${id()}/sendMessage/${token()}`;
+        options = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chatId: phone + '@c.us', message: msg })
+        };
+      }
+      else if (method === 'sendFileByUrl') {
+        const phone   = document.getElementById('filePhone').value.trim();
+        const fileUrl = document.getElementById('fileUrl').value.trim();
+        if (!phone || !fileUrl) { out('Введите номер и URL файла'); return; }
+        url = `${BASE}/waInstance${id()}/sendFileByUrl/${token()}`;
+        options = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chatId: phone + '@c.us', urlFile: fileUrl, fileName: 'file' })
+        };
+      }
+
+      try {
+        const res  = await fetch(url, options);
+        const data = await res.json();
+        out(JSON.stringify(data, null, 2));
+      } catch (e) {
+        out('Ошибка: ' + e.message);
+      }
+    }
+  </script>
+
+</body>
+</html>
